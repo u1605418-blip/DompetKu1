@@ -1,0 +1,438 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><!DOCTYPE html>
+<html lang="id">
+<head>
+<title>E-Wallet Store</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#eef2f7;
+}
+
+/* HEADER */
+.header{
+    background:linear-gradient(135deg,#0f6ea8,#0c4f7c);
+    padding:18px;
+    color:white;
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.header img{
+    width:36px;
+    height:36px;
+    border-radius:10px;
+    object-fit:cover;
+}
+
+.header h1{
+    font-size:17px;
+    margin:0;
+}
+
+/* CARD */
+.card{
+    background:white;
+    margin:15px;
+    padding:15px;
+    border-radius:16px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.06);
+}
+
+input, select{
+    width:100%;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    margin-bottom:10px;
+    font-size:14px;
+}
+
+/* TITLE */
+.section-title{
+    text-align:center;
+    font-weight:bold;
+    color:#0f6ea8;
+    margin:15px 0;
+    font-size:17px;
+}
+
+/* PRODUCTS */
+.products{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    padding:0 15px 30px 15px;
+}
+
+.product{
+    background:white;
+    padding:14px;
+    border-radius:16px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.05);
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.product:hover{
+    transform:translateY(-3px);
+}
+
+.product h4{
+    margin:0;
+    font-size:13px;
+}
+
+.price{
+    color:#0f6ea8;
+    font-weight:bold;
+    margin-top:6px;
+    font-size:14px;
+}
+
+.point{
+    font-size:11px;
+    color:#777;
+}
+
+#errorNomor{
+    color:red;
+    font-size:12px;
+    margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<img src="https://i.postimg.cc/FscFHcFx/file-000000009ed87208828e32cb0396d90f.jpg" alt="Logo">
+<h1>E-Wallet Store</h1>
+</div>
+
+<div class="card">
+<input type="text" id="nomor" placeholder="Masukkan Nomor Tujuan">
+<div id="errorNomor"></div>
+<input type="text" id="search" placeholder="Cari produk..." onkeyup="cariProduk()">
+
+<select id="kategori" onchange="tampilProduk()">
+<option value="dana">DANA</option>
+<option value="ovo">OVO</option>
+<option value="gopay">GOPAY</option>
+<option value="shopee">SHOPEEPAY</option>
+<option value="linkaja">LINKAJA</option>
+<option value="bca">BCA</option>
+<option value="bni">BNI</option>
+<option value="bri">BRI</option>
+<option value="bsi">BSI</option>
+<option value="mandiri">Mandiri</option>
+<option value="googleplay">Google Play Voucher</option>
+</select>
+</div>
+
+<div class="section-title" id="judul"></div>
+<div class="products" id="produkList"></div>
+
+<script>
+const TELEGRAM_NUMBER = "6287798661202";
+
+const produk = {
+
+dana: [
+["Dana 1.000","1.649"],["Dana 2.000","2.649"],["Dana 3.000","3.649"],
+["Dana 4.000","4.649"],["Dana 5.000","5.649"],["Dana 6.000","6.649"],
+["Dana 7.000","7.649"],["Dana 8.000","8.649"],["Dana 9.000","9.649"],
+["Dana 10.000","10.649"],["Dana 15.000","15.649"],["Dana 20.000","20.649"],
+["Dana 25.000","25.649"],["Dana 30.000","30.649"],["Dana 35.000","35.649"],
+["Dana 40.000","40.649"],["Dana 45.000","45.649"],["Dana 50.000","50.649"],
+["Dana 55.000","55.649"],["Dana 60.000","60.649"],["Dana 65.000","65.649"],
+["Dana 70.000","70.649"],["Dana 75.000","75.659"],["Dana 80.000","80.649"],
+["Dana 85.000","85.649"],["Dana 90.000","90.649"],["Dana 95.000","95.649"],
+["Dana 100.000","100.649"],["Dana 125.000","125.649"],
+["Dana 150.000","150.649"],["Dana 200.000","200.649"],
+["Dana 250.000","250.649"],["Dana 300.000","300.649"],
+["Dana 400.000","400.649"],["Dana 500.000","500.649"],
+["Dana 600.000","600.649"],["Dana 700.000","700.649"],
+["Dana 800.000","800.649"],["Dana 900.000","900.649"],
+["Dana 1.000.000","1.000.649"]
+],
+
+ovo: [
+["OVO 10.000","11.619"],["OVO 15.000","16.619"],["OVO 20.000","21.279"],
+["OVO 25.000","26.279"],["OVO 30.000","31.279"],["OVO 35.000","36.279"],
+["OVO 40.000","41.279"],["OVO 45.000","46.279"],["OVO 50.000","51.279"],
+["OVO 55.000","56.279"],["OVO 60.000","61.279"],["OVO 65.000","66.279"],
+["OVO 70.000","71.279"],["OVO 75.000","76.279"],["OVO 80.000","81.279"],
+["OVO 85.000","86.279"],["OVO 90.000","91.279"],["OVO 95.000","96.279"],
+["OVO 100.000","101.279"],["OVO 125.000","126.279"],
+["OVO 150.000","151.279"],["OVO 200.000","201.279"],
+["OVO 250.000","251.279"],["OVO 300.000","301.279"],
+["OVO 350.000","351.279"],["OVO 400.000","401.279"],
+["OVO 450.000","451.279"],["OVO 500.000","501.279"],
+["OVO 600.000","601.279"],["OVO 700.000","701.279"],
+["OVO 800.000","801.279"],["OVO 900.000","901.279"],
+["OVO 1.000.000","1.001.279"]
+],
+
+gopay: [
+["GoPay 1.000","2.449"],["GoPay 2.000","3.449"],["GoPay 3.000","4.449"],
+["GoPay 4.000","5.449"],["GoPay 5.000","6.449"],["GoPay 6.000","7.449"],
+["GoPay 7.000","8.449"],["GoPay 8.000","9.449"],["GoPay 9.000","10.449"],
+["GoPay 10.000","10.959"],["GoPay 15.000","15.959"],
+["GoPay 20.000","20.959"],["GoPay 25.000","25.959"],
+["GoPay 30.000","30.959"],["GoPay 35.000","35.959"],
+["GoPay 40.000","40.959"],["GoPay 45.000","45.959"],
+["GoPay 50.000","50.959"],["GoPay 55.000","56.029"],
+["GoPay 60.000","61.029"],["GoPay 65.000","66.029"],
+["GoPay 70.000","71.029"],["GoPay 75.000","76.029"],
+["GoPay 80.000","81.029"],["GoPay 85.000","86.029"],
+["GoPay 90.000","91.029"],["GoPay 95.000","96.029"],
+["GoPay 100.000","101.029"],["GoPay 125.000","126.409"],
+["GoPay 150.000","151.409"],["GoPay 200.000","201.409"],
+["GoPay 250.000","251.559"],["GoPay 300.000","301.559"],
+["GoPay 400.000","401.559"],["GoPay 500.000","501.559"],
+["GoPay 600.000","601.559"],["GoPay 700.000","701.559"],
+["GoPay 800.000","801.559"],["GoPay 900.000","901.559"],
+["GoPay 1.000.000","1.001.559"]
+],
+
+shopee: [
+["Shopee Pay 10.000","11.329"],["Shopee Pay 15.000","16.329"],
+["Shopee Pay 20.000","21.329"],["Shopee Pay 25.000","26.329"],
+["Shopee Pay 30.000","31.329"],["Shopee Pay 35.000","36.329"],
+["Shopee Pay 40.000","41.329"],["Shopee Pay 45.000","46.329"],
+["Shopee Pay 50.000","51.329"],["Shopee Pay 55.000","56.329"],
+["Shopee Pay 60.000","61.329"],["Shopee Pay 65.000","66.329"],
+["Shopee Pay 70.000","71.329"],["Shopee Pay 75.000","76.329"],
+["Shopee Pay 80.000","81.329"],["Shopee Pay 85.000","86.329"],
+["Shopee Pay 90.000","91.329"],["Shopee Pay 95.000","96.329"],
+["Shopee Pay 100.000","101.329"],["Shopee Pay 125.000","126.329"],
+["Shopee Pay 150.000","151.329"],["Shopee Pay 200.000","201.329"],
+["Shopee Pay 250.000","251.329"],["Shopee Pay 700.000","701.329"],
+["Shopee Pay 750.000","751.329"],["Shopee Pay 800.000","801.329"],
+["Shopee Pay 850.000","851.329"],["Shopee Pay 900.000","901.329"],
+["Shopee Pay 950.000","951.329"],
+["Shopee Pay 1.000.000","1.001.329"]
+],
+
+linkaja: [
+["Link Aja 10.000","10.909"],["Link Aja 15.000","15.909"],
+["Link Aja 20.000","20.909"],["Link Aja 25.000","25.909"],
+["Link Aja 30.000","30.909"],["Link Aja 35.000","35.909"],
+["Link Aja 40.000","40.909"],["Link Aja 45.000","45.909"],
+["Link Aja 50.000","50.909"],["Link Aja 55.000","55.909"],
+["Link Aja 60.000","60.909"],["Link Aja 65.000","65.909"],
+["Link Aja 70.000","70.909"],["Link Aja 75.000","75.909"],
+["Link Aja 80.000","80.909"],["Link Aja 85.000","85.909"],
+["Link Aja 90.000","90.909"],["Link Aja 95.000","95.909"],
+["Link Aja 100.000","100.909"],["Link Aja 125.000","125.909"],
+["Link Aja 150.000","150.909"],["Link Aja 200.000","200.949"],
+["Link Aja 250.000","251.159"],["Link Aja 300.000","301.189"],
+["Link Aja 400.000","401.159"],["Link Aja 500.000","501.159"],
+["Link Aja 600.000","601.159"],["Link Aja 700.000","701.159"],
+["Link Aja 800.000","801.189"],["Link Aja 900.000","901.159"],
+["Link Aja 1.000.000","1.001.159"]
+],
+
+bca: [
+["BCA 10.000","13.950"],["BCA 15.000","18.950"],
+["BCA 20.000","23.950"],["BCA 25.000","28.950"],
+["BCA 30.000","33.950"],["BCA 35.000","38.950"],
+["BCA 40.000","43.950"],["BCA 45.000","48.950"],
+["BCA 50.000","53.950"],["BCA 55.000","58.950"],
+["BCA 60.000","63.950"],["BCA 65.000","68.950"],
+["BCA 70.000","73.950"],["BCA 75.000","78.950"],
+["BCA 80.000","83.950"],["BCA 85.000","88.950"],
+["BCA 90.000","93.950"],["BCA 95.000","98.950"],
+["BCA 100.000","103.950"],["BCA 125.000","128.950"],["BCA 150.000","153.950"],["BCA 175.000","178.950"],["BCA 200.000","203.950"],
+["BCA 250.000","253.950"]
+],
+
+bni: [
+  ["BNI 10.000","13.950"],["BNI 20.000","23.950"],
+  ["BNI 25.000","28.950"],["BNI 30.000","33.950"],
+  ["BNI 35.000","38.950"],["BNI 40.000","43.950"],
+  ["BNI 45.000","48.950"],["BNI 50.000","53.950"],
+  ["BNI 55.000","58.950"],["BNI 60.000","63.950"],
+  ["BNI 65.000","68.950"],["BNI 70.000","73.950"],
+  ["BNI 75.000","78.950"],["BNI 80.000","83.950"],
+  ["BNI 85.000","88.950"],["BNI 90.000","93.950"],
+  ["BNI 95.000","98.950"],["BNI 100.000","103.950"],
+  ["BNI 125.000","128.950"],["BNI 150.000","153.950"],
+  ["BNI 175.000","178.950"],["BNI 200.000","203.950"],
+  ["BNI 250.000","253.950"],["BNI 300.000","303.950"],
+],
+
+bri: [
+  ["BRI 10.000","13.950"],
+  ["BRI 15.000","18.950"],
+  ["BRI 20.000","23.950"],
+  ["BRI 25.000","28.950"],
+  ["BRI 30.000","33.950"],
+  ["BRI 35.000","38.950"],
+  ["BRI 40.000","43.950"],
+  ["BRI 45.000","48.950"],
+  ["BRI 50.000","53.950"],
+  ["BRI 55.000","58.950"],
+  ["BRI 60.000","63.950"],
+  ["BRI 65.000","68.950"],
+  ["BRI 70.000","73.950"],
+  ["BRI 75.000","78.950"],
+  ["BRI 80.000","83.950"],
+  ["BRI 85.000","88.950"],
+  ["BRI 90.000","93.950"],
+  ["BRI 95.000","98.950"],
+  ["BRI 100.000","103.950"],
+  ["BRI 125.000","128.950"],
+  ["BRI 150.000","153.950"],
+  ["BRI 175.000","178.950"],
+  ["BRI 200.000","203.950"],
+  ["BRI 250.000","253.950"],
+  ["BRI 300.000","303.950"],
+  ["BRI 400.000","403.950"],
+  ["BRI 500.000","503.950"]
+],
+
+bsi: [
+  ["BSI 10.000","13.950"],
+  ["BSI 15.000","18.950"],
+  ["BSI 20.000","23.950"],
+  ["BSI 25.000","28.950"],
+  ["BSI 30.000","33.950"],
+  ["BSI 35.000","38.950"],
+  ["BSI 40.000","43.950"],
+  ["BSI 45.000","48.950"],
+  ["BSI 50.000","53.950"],
+  ["BSI 55.000","58.950"],
+  ["BSI 60.000","63.950"],
+  ["BSI 65.000","68.950"],
+  ["BSI 70.000","73.950"],
+  ["BSI 75.000","78.950"],
+  ["BSI 80.000","83.950"],
+  ["BSI 85.000","88.950"],
+  ["BSI 90.000","93.950"],
+  ["BSI 95.000","98.950"],
+  ["BSI 100.000","103.950"],
+  ["BSI 150.000","153.950"],
+  ["BSI 200.000","203.950"],
+  ["BSI 250.000","253.950"],
+  ["BSI 300.000","303.950"]
+],
+
+mandiri: [
+  ["Mandiri 10.000","13.950"],
+  ["Mandiri 20.000","23.950"],
+  ["Mandiri 25.000","28.950"],
+  ["Mandiri 30.000","33.950"],
+  ["Mandiri 35.000","38.950"],
+  ["Mandiri 40.000","43.950"],
+  ["Mandiri 50.000","53.950"],
+  ["Mandiri 55.000","58.950"],
+  ["Mandiri 60.000","63.950"],
+  ["Mandiri 65.000","68.950"],
+  ["Mandiri 70.000","73.950"],
+  ["Mandiri 75.000","78.950"],
+  ["Mandiri 80.000","83.950"],
+  ["Mandiri 85.000","88.950"],
+  ["Mandiri 90.000","93.950"],
+  ["Mandiri 95.000","98.950"],
+  ["Mandiri 100.000","103.950"],
+  ["Mandiri 125.000","128.950"],
+  ["Mandiri 150.000","153.950"],
+  ["Mandiri 175.000","178.950"],
+  ["Mandiri 200.000","203.950"],
+  ["Mandiri 250.000","253.950"],
+  ["Mandiri 300.000","303.950"]
+],
+
+googleplay: [
+  ["Google Play Voucher 5.000 IDR","5.077"],
+  ["Google Play Voucher 10.000 IDR","9.655"],
+  ["Google Play Voucher 16.000 IDR","15.147"],
+  ["Google Play Voucher 20.000 IDR","18.809"],
+  ["Google Play Voucher 35.000 IDR","32.541"],
+  ["Google Play Voucher 49.000 IDR","45.358"],
+  ["Google Play Voucher 50.000 IDR","47.109"],
+  ["Google play voucher 65.000 IDR","60.005"]
+],
+
+};
+
+let produkAktif = [];
+
+function tampilProduk(){
+    const kategori = document.getElementById("kategori").value;
+    const judul = document.getElementById("judul");
+    judul.innerText = "Top Up " + kategori.toUpperCase();
+    produkAktif = produk[kategori] || [];
+    renderProduk(produkAktif);
+}
+
+function renderProduk(list){
+    const produkList = document.getElementById("produkList");
+    produkList.innerHTML = "";
+
+    if(list.length === 0){
+        produkList.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:#777; padding:20px;">Produk tidak ditemukan</div>`;
+        return;
+    }
+
+    list.forEach(item=>{
+        produkList.innerHTML += `
+        <div class="product" onclick="kirimTelegram('${item[0]}','${item[1]}')">
+            <h4>${item[0]}</h4>
+            <div class="price">Rp ${item[1]}</div>
+            <div class="point">+1 Poin (bisa ditukar Rp 1)</div>
+        </div>`;
+    });
+}
+
+function cariProduk(){
+    const keyword = document.getElementById("search").value.toLowerCase();
+    const hasil = produkAktif.filter(item =>
+        item[0].toLowerCase().includes(keyword)
+    );
+    renderProduk(hasil);
+}
+
+// ======= VALIDASI NOMOR HP =======
+const inputNomor = document.getElementById("nomor");
+inputNomor.addEventListener("input", () => {
+    document.getElementById("errorNomor").innerText = "";
+});
+
+function kirimTelegram(namaProduk, harga){
+    const nomor = inputNomor.value.trim();
+
+    // validasi nomor HP: 10-15 digit angka
+    const regexNomor = /^\d{10,15}$/;
+    if(!regexNomor.test(nomor)){
+        document.getElementById("errorNomor").innerText = "Sebelum pilih produk masukkan nomor tujuan 10-15 digit, hanya angka.";
+        return;
+    }
+
+    const orderID = "ORD" + Date.now();
+    const tanggal = new Date().toLocaleString();
+
+    const pesan = 
+`Halo Admin,
+
+Order ID: ${orderID}
+Tanggal: ${tanggal}
+
+Produk: ${namaProduk}
+Harga: Rp ${harga}
+Nomor: ${nomor}`;
+
+    const url = `https://t.me/${TELEGRAM_NUMBER}?text=` + encodeURIComponent(pesan);
+    window.open(url,'_blank');
+}
+
+// Tampilkan produk default saat load
+tampilProduk();
+</script>
+
+</body>
+</html>
